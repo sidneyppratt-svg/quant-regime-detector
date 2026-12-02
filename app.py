@@ -1778,7 +1778,9 @@ elif page == "SQL Market Data":
     sql_explorer.render()
 
 elif page == "Retirement Tools":
+    import importlib
     import retirement_tools
+    importlib.reload(retirement_tools)
     retirement_tools.render()
 
 # ══════════════════════════════════════════════════════════════
