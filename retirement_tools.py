@@ -9,20 +9,23 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 def render():
-    # Page header and description
+    # ── Page Header ───────────────────────────────────────────────
     st.markdown("<div style='height:0.1rem;'></div>", unsafe_allow_html=True)
     st.markdown("# 401(k) Retirement Planner")
     st.markdown("""
     <p style="color:#333333; font-size:16px;">
-    Enter your details below to simulate thousands of possible retirement outcomes
-    and see the probability your savings last through retirement.
+    A Monte Carlo simulation tool that models thousands of possible retirement outcomes
+    based on your savings, contributions, and spending — and calculates the probability
+    your money lasts through retirement.
     </p>
     """, unsafe_allow_html=True)
     st.markdown("---")
 
-    # ── Overview Cards ────────────────────────────────────────────
-    # Explains what the tool does, how it works, and why it matters
-    # Styled to match the rest of the site
+    # ── Overview Section ──────────────────────────────────────────
+    # Four info cards explaining what the tool does, how it works,
+    # why it matters, and what assumptions it uses.
+    # Styled to match the Python Market Models and SQL pages.
+    st.markdown("### About This Tool")
     col1, col2 = st.columns(2)
 
     with col1:
@@ -30,10 +33,12 @@ def render():
         <div class="card">
             <h3>Overview</h3>
             <p>This tool runs a Monte Carlo simulation — the same mathematical technique
-            used by professional financial planning software like eMoney and MoneyGuide Pro.
-            It models thousands of possible futures for your retirement savings based on
-            your age, contributions, expected returns, and spending needs, then calculates
-            the probability your money lasts through retirement.</p>
+            used by professional financial planning software like eMoney Advisor and
+            MoneyGuide Pro, which are the industry-standard platforms at firms like
+            CAPTRUST and Baird.</p>
+            <p>It models 1,000 possible futures for your retirement savings, each with
+            randomly varying annual market returns, then calculates the percentage of
+            scenarios where your money lasts through the end of your plan.</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -41,12 +46,18 @@ def render():
         <div class="card">
             <h3>Key Features</h3>
             <p>
-            • <b>1,000 simulated outcomes</b> — each with randomly varying annual returns<br>
-            • <b>Probability of success</b> — the % of simulations where money lasts<br>
-            • <b>Color-coded verdict</b> — On Track, At Risk, or Action Needed<br>
-            • <b>Fan chart</b> — visualizes the full range of possible portfolio paths<br>
-            • <b>Adjustable assumptions</b> — change return and risk expectations<br>
-            • <b>2026 IRS 401(k) limits</b> — shown as reference, fully editable
+            • <b>1,000 simulated outcomes</b> — each path uses different randomly
+            drawn annual returns, capturing the full range of market possibilities<br><br>
+            • <b>Probability of success</b> — the percentage of simulations where
+            savings last through the full retirement period<br><br>
+            • <b>Color-coded verdict</b> — On Track (80%+), At Risk (60–80%),
+            or Action Needed (below 60%)<br><br>
+            • <b>Fan chart</b> — visualizes all 1,000 portfolio paths so you can
+            see the spread of outcomes, not just an average<br><br>
+            • <b>Adjustable assumptions</b> — change expected return, risk, and
+            spending to model different scenarios<br><br>
+            • <b>2026 IRS 401(k) limits</b> — shown as a reference, fully editable
+            if limits are updated
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -56,17 +67,18 @@ def render():
         <div class="card">
             <h3>Methodology</h3>
             <p>The simulation runs in two phases:</p>
-            <p><b>Accumulation Phase</b> — from your current age to retirement age,
-            monthly contributions are added to the portfolio. Each month's return is
-            randomly drawn from a normal distribution based on your expected return
-            and volatility inputs.</p>
-            <p><b>Distribution Phase</b> — from retirement age through your plan-through
-            age, monthly spending is withdrawn. The same random return process continues.
-            If a simulation's balance hits zero, it stays at zero — money cannot go
-            negative.</p>
-            <p>Success is defined as having a balance above $0 at the end of the
-            final month. The success rate is the percentage of the 1,000 simulations
-            that achieve this.</p>
+            <p><b>Accumulation Phase</b> (working years) — from your current age to
+            retirement age, monthly contributions are added to the portfolio each month.
+            Each month's return is randomly drawn from a normal distribution based on
+            your expected annual return and volatility inputs, then converted to a
+            monthly equivalent.</p>
+            <p><b>Distribution Phase</b> (retirement years) — from retirement age
+            through your plan-through age, monthly spending is withdrawn each month.
+            The same random return process continues. If a simulation's balance hits
+            zero, it stays at zero — money cannot go negative.</p>
+            <p>Success is defined as ending the final month with a balance above $0.
+            The success rate is the percentage of the 1,000 simulations that achieve
+            this outcome.</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -75,13 +87,39 @@ def render():
             <h3>Why It Matters</h3>
             <p>Retirement planning is the core of what firms like CAPTRUST do every day.
             The most important question a financial advisor answers for a client is:
-            <i>"Will I run out of money?"</i> Monte Carlo simulation is the industry
-            standard method for answering it — because it accounts for the reality that
-            markets don't deliver the same return every year. A single average-return
-            projection can look fine on paper while hiding significant sequence-of-returns
-            risk. This tool makes that uncertainty visible.</p>
+            <i>"Will I run out of money?"</i></p>
+            <p>Monte Carlo simulation is the industry standard method for answering it —
+            because it accounts for the reality that markets don't deliver the same
+            return every year. A simple straight-line projection can look fine on paper
+            while hiding serious sequence-of-returns risk: a bad market early in
+            retirement can be devastating even if long-run averages look okay.</p>
+            <p>By running thousands of scenarios, this tool makes that uncertainty
+            visible — the same way a professional advisor would present it to a client
+            in a planning meeting.</p>
         </div>
         """, unsafe_allow_html=True)
+
+    # ── Assumptions Card ──────────────────────────────────────────
+    st.markdown("""
+    <div class="card">
+        <h3>Assumptions & Limitations</h3>
+        <p>
+        • <b>Returns are normally distributed</b> — real markets have fat tails
+        (crashes happen more often than a normal distribution predicts). This is
+        a standard simplification used in most planning tools.<br><br>
+        • <b>Inflation is not modeled separately</b> — the expected return input
+        should be entered as a real (inflation-adjusted) return if you want to
+        account for purchasing power. The historical real return of the S&P 500
+        is approximately 7% annually.<br><br>
+        • <b>Contributions are fixed</b> — the model assumes the same monthly
+        contribution every month through retirement age. It does not model
+        salary increases or contribution changes over time.<br><br>
+        • <b>For educational purposes only</b> — this tool is designed to
+        demonstrate retirement planning concepts. It is not financial advice.
+        Consult a qualified financial advisor for personalized planning.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.markdown("---")
 
@@ -114,7 +152,7 @@ def render():
         end_age          = st.number_input("Plan Through Age", min_value=70, max_value=100, value=90)
 
     # ── Button with session state fix ────────────────────────────
-    # session_state keeps the results visible after Streamlit reruns the page
+    # session_state keeps results visible after Streamlit reruns the page
     if "run_sim" not in st.session_state:
         st.session_state.run_sim = False
 
@@ -198,6 +236,7 @@ def render():
 
         # ── Chart ─────────────────────────────────────────────────
         # Fan chart showing all 1,000 simulated portfolio paths over time.
+        # Y-axis is capped at the 95th percentile so outliers don't crush the visual.
         # Red shading marks the retirement phase. Dark line is the median path.
         st.markdown("### Simulated Portfolio Paths")
         fig, ax = plt.subplots(figsize=(10, 5))
@@ -216,6 +255,8 @@ def render():
         ax.axvspan(retirement_age, end_age, alpha=0.08, color="#C62828", label="Retirement Phase")
         ax.axvline(retirement_age, color="#C62828", linewidth=1, linestyle="--")
 
+        # Cap y-axis at 95th percentile so outliers don't crush the chart
+        ax.set_ylim(0, np.percentile(all_paths, 95) / 1e6 * 1.2)
         ax.set_xlabel("Age")
         ax.set_ylabel("Portfolio Value ($M)")
         ax.set_title(f"1,000 Simulated Retirement Outcomes  |  {success_rate:.1f}% Success Rate")
@@ -227,4 +268,5 @@ def render():
 
         st.caption("Based on 1,000 Monte Carlo simulations using your inputs. "
                    "Past market behavior does not guarantee future results. "
-                   "This tool is for educational purposes only.")
+                   "This tool is for educational purposes only and does not "
+                   "constitute financial advice.")
