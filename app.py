@@ -341,7 +341,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-page = st.radio("", ["About", "Python Market Models", "SQL Market Data", "Other Projects"],
+page = st.radio("", ["About", "Python Market Models", "SQL Market Data", "Retirement Tools", "Other Projects"],
     horizontal=True,
     label_visibility="collapsed")
 
@@ -1776,6 +1776,10 @@ elif page == "Python Market Models":
 elif page == "SQL Market Data":
     import sql_explorer
     sql_explorer.render()
+
+elif page == "Retirement Tools":
+    import retirement_tools
+    retirement_tools.render()
 
 # ══════════════════════════════════════════════════════════════
 # OTHER PROJECTS — HOCKEY PATHWAY NAVIGATOR
