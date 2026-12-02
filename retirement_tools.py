@@ -63,16 +63,6 @@ def render():
             "Monte Carlo Retirement Simulation | Sidney Pratt</p>",
             unsafe_allow_html=True)
 
-    # Run default simulation automatically so results show on page load
-    # Default values match what appears in the input form below
-    DEFAULT = dict(
-        current_age=22, retirement_age=65, end_age=90,
-        current_savings=5000, monthly_contrib=500,
-        monthly_spending=4000, expected_return=7.0, volatility=15.0
-    )
-    default_paths, default_rate, default_months_retire, default_total = \
-        run_simulation(**DEFAULT)
-
     # Verdict color and label based on success rate
     def verdict(rate):
         if rate >= 80:
@@ -82,40 +72,59 @@ def render():
         else:
             return "#C62828", "ACTION NEEDED"
 
-    d_color, d_label = verdict(default_rate)
-    d_final = default_paths[:, -1]
+    # Initialize session state with default simulation on first load
+    # After user runs their own simulation, session state updates to their results
+    if "sim_results" not in st.session_state:
+        DEFAULT = dict(
+            current_age=22, retirement_age=65, end_age=90,
+            current_savings=5000, monthly_contrib=500,
+            monthly_spending=4000, expected_return=7.0, volatility=15.0
+        )
+        paths, rate, _, _ = run_simulation(**DEFAULT)
+        final = paths[:, -1]
+        st.session_state.sim_results = {
+            "rate":    rate,
+            "median":  np.median(final),
+            "best":    np.percentile(final, 90),
+            "worst":   np.percentile(final, 10),
+            "label":   "Default (Age 22 → 65 → 90)",
+            "is_default": True
+        }
+
+    r = st.session_state.sim_results
+    r_color, r_label = verdict(r["rate"])
 
     with col_results:
-        # Results card matching the style of the other model pages
+        # Results card — shows default on load, updates when user runs simulation
         st.markdown(f"""
-        <div style="border:1.5px solid {d_color}; border-radius:10px;
+        <div style="border:1.5px solid {r_color}; border-radius:10px;
                     padding:1rem 1.4rem; background:#fafafa;">
             <div style="font-size:12px; color:#555; font-weight:bold;
-                        letter-spacing:0.05em;">DEFAULT RESULTS (Age 22 → 65 → 90)</div>
+                        letter-spacing:0.05em;">LATEST RESULTS — {r["label"].upper()}</div>
             <table style="width:100%; margin-top:0.5rem; font-size:14px;">
                 <tr>
                     <td style="color:#333;">Success Rate</td>
                     <td style="text-align:right; font-weight:bold;
-                               color:{d_color};">{default_rate:.1f}% — {d_label}</td>
+                               color:{r_color};">{r["rate"]:.1f}% — {r_label}</td>
                 </tr>
                 <tr>
                     <td style="color:#333;">Median Ending Balance</td>
                     <td style="text-align:right; font-weight:bold;">
-                        ${np.median(d_final):,.0f}</td>
+                        ${r["median"]:,.0f}</td>
                 </tr>
                 <tr>
                     <td style="color:#333;">Best Case (90th pct)</td>
                     <td style="text-align:right; font-weight:bold;">
-                        ${np.percentile(d_final, 90):,.0f}</td>
+                        ${r["best"]:,.0f}</td>
                 </tr>
                 <tr>
                     <td style="color:#333;">Worst Case (10th pct)</td>
                     <td style="text-align:right; font-weight:bold;">
-                        ${np.percentile(d_final, 10):,.0f}</td>
+                        ${r["worst"]:,.0f}</td>
                 </tr>
             </table>
             <div style="font-size:11px; color:#888; margin-top:0.5rem;">
-                Adjust inputs below and click Run Simulation to model your scenario
+                {"Showing default scenario — adjust inputs below and click Run Simulation" if r["is_default"] else "Showing your custom scenario"}
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -233,16 +242,37 @@ def render():
     col1, col2 = st.columns(2)
 
     with col1:
-        current_age     = st.number_input("Current Age", min_value=18, max_value=80, value=22)
-        retirement_age  = st.number_input("Retirement Age", min_value=50, max_value=80, value=65)
+        current_age = st.number_input("Current Age", min_value=18, max_value=80, value=22)
+        st.caption("Your age today — the starting point of the simulation.")
+
+        retirement_age = st.number_input("Retirement Age", min_value=50, max_value=80, value=65)
+        st.caption("The age you plan to stop working and start withdrawing from savings. "
+                   "Full Social Security retirement age is 67 for those born after 1960.")
+
         current_savings = st.number_input("Current Savings Balance ($)", min_value=0, value=5000, step=1000)
+        st.caption("Your total retirement savings today across all accounts "
+                   "(401k, IRA, Roth, etc.).")
+
         monthly_contrib = st.number_input("Monthly Contribution ($)", min_value=0, value=500, step=50)
+        st.caption("How much you contribute to retirement savings each month. "
+                   f"The 2026 IRS 401(k) limit is $23,500/year (~$1,958/month).")
 
     with col2:
         monthly_spending = st.number_input("Expected Monthly Spending in Retirement ($)", min_value=0, value=4000, step=100)
-        expected_return  = st.slider("Expected Annual Return (%)", min_value=1.0, max_value=12.0, value=7.0, step=0.5)
-        volatility       = st.slider("Annual Return Volatility / Risk (%)", min_value=1.0, max_value=25.0, value=15.0, step=0.5)
-        end_age          = st.number_input("Plan Through Age", min_value=70, max_value=100, value=90)
+        st.caption("How much you expect to spend per month in retirement. "
+                   "The average retired household spends ~$4,800/month (BLS 2024).")
+
+        expected_return = st.slider("Expected Annual Return (%)", min_value=1.0, max_value=12.0, value=7.0, step=0.5)
+        st.caption("The average annual return you expect from your portfolio. "
+                   "The historical real (inflation-adjusted) return of the S&P 500 is ~7%.")
+
+        volatility = st.slider("Annual Return Volatility / Risk (%)", min_value=1.0, max_value=25.0, value=15.0, step=0.5)
+        st.caption("How much your returns vary year to year. Higher = more risk. "
+                   "The S&P 500 has historically had ~15% annual volatility.")
+
+        end_age = st.number_input("Plan Through Age", min_value=70, max_value=100, value=90)
+        st.caption("The age your plan runs through. Planning to 90 is standard; "
+                   "use 95 or 100 if longevity runs in your family.")
 
     # ── Button with session state ─────────────────────────────────
     # session_state keeps results visible after Streamlit reruns the page
@@ -265,6 +295,17 @@ def render():
             expected_return=expected_return,
             volatility=volatility
         )
+
+        # Update the top results card with the new simulation results
+        final_b = all_paths[:, -1]
+        st.session_state.sim_results = {
+            "rate":    success_rate,
+            "median":  np.median(final_b),
+            "best":    np.percentile(final_b, 90),
+            "worst":   np.percentile(final_b, 10),
+            "label":   f"Age {current_age} → {retirement_age} → {end_age}",
+            "is_default": False
+        }
 
         s_color, s_label = verdict(success_rate)
 
