@@ -291,6 +291,53 @@ def render():
         col2.metric("Best Case (90th pct)",  f"${np.percentile(final_balances, 90):,.0f}")
         col3.metric("Worst Case (10th pct)", f"${np.percentile(final_balances, 10):,.0f}")
 
+        # Parameters used — shows exactly what inputs drove the simulation
+        st.markdown(f"""
+        <div style="background:#f9f9f9; border:1px solid #ddd; border-radius:10px;
+                    padding:1rem 1.4rem; margin-top:1rem;">
+            <div style="font-size:13px; font-weight:bold; color:#333;
+                        margin-bottom:0.5rem;">Parameters Used</div>
+            <table style="width:100%; font-size:13px; color:#444;">
+                <tr>
+                    <td style="padding:2px 0;">Current Age</td>
+                    <td style="text-align:right; font-weight:bold;">{current_age}</td>
+                    <td style="padding:2px 0; padding-left:2rem;">Retirement Age</td>
+                    <td style="text-align:right; font-weight:bold;">{retirement_age}</td>
+                </tr>
+                <tr>
+                    <td style="padding:2px 0;">Plan Through Age</td>
+                    <td style="text-align:right; font-weight:bold;">{end_age}</td>
+                    <td style="padding:2px 0; padding-left:2rem;">Years to Retirement</td>
+                    <td style="text-align:right; font-weight:bold;">{retirement_age - current_age}</td>
+                </tr>
+                <tr>
+                    <td style="padding:2px 0;">Current Savings</td>
+                    <td style="text-align:right; font-weight:bold;">${current_savings:,.0f}</td>
+                    <td style="padding:2px 0; padding-left:2rem;">Monthly Contribution</td>
+                    <td style="text-align:right; font-weight:bold;">${monthly_contrib:,.0f}</td>
+                </tr>
+                <tr>
+                    <td style="padding:2px 0;">Monthly Spending in Retirement</td>
+                    <td style="text-align:right; font-weight:bold;">${monthly_spending:,.0f}</td>
+                    <td style="padding:2px 0; padding-left:2rem;">Annual Spending in Retirement</td>
+                    <td style="text-align:right; font-weight:bold;">${monthly_spending * 12:,.0f}</td>
+                </tr>
+                <tr>
+                    <td style="padding:2px 0;">Expected Annual Return</td>
+                    <td style="text-align:right; font-weight:bold;">{expected_return:.1f}%</td>
+                    <td style="padding:2px 0; padding-left:2rem;">Annual Volatility / Risk</td>
+                    <td style="text-align:right; font-weight:bold;">{volatility:.1f}%</td>
+                </tr>
+                <tr>
+                    <td style="padding:2px 0;">Simulations Run</td>
+                    <td style="text-align:right; font-weight:bold;">1,000</td>
+                    <td style="padding:2px 0; padding-left:2rem;">Simulation Method</td>
+                    <td style="text-align:right; font-weight:bold;">Monte Carlo (Normal Distribution)</td>
+                </tr>
+            </table>
+        </div>
+        """, unsafe_allow_html=True)
+
         # ── Fan Chart ─────────────────────────────────────────────
         # Shows all 1,000 simulated portfolio paths over time.
         # Y-axis capped at 95th percentile so outliers don't crush the visual.
