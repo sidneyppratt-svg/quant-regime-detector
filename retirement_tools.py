@@ -329,4 +329,3 @@ def render():
             "Past market behavior does not guarantee future results. "
             "This tool is for educational purposes only and does not "
             "constitute financial advice.")
-
